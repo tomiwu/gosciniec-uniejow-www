@@ -115,11 +115,30 @@ for (const state of ['card open', 'card closed'] as const) {
         const r = document.querySelector(selector)!.getBoundingClientRect();
         return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
       };
-      const lines = [...document.querySelectorAll<HTMLElement>('.page-split h2')].map((h) => ({
-        text: h.textContent,
-        height: h.getBoundingClientRect().height,
-        lineHeight: parseFloat(getComputedStyle(h).lineHeight),
-      }));
+      const textLines = (el: HTMLElement) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        // One text node per JSX part can yield several rects. Count lines by top edge.
+        const tops = [...range.getClientRects()].map((r) => Math.round(r.top));
+        return new Set(tops).size;
+      };
+      const lines = [...document.querySelectorAll<HTMLElement>('.page-split h2')].map((h) => {
+        const cs = getComputedStyle(h);
+        return {
+          text: h.textContent,
+          height: h.getBoundingClientRect().height,
+          lineHeight: parseFloat(cs.lineHeight),
+          fontSize: parseFloat(cs.fontSize),
+          wordSpacing: cs.wordSpacing,
+          letterSpacing: cs.letterSpacing,
+        };
+      });
+      const phones = [...document.querySelectorAll<HTMLElement>('main a[href^="tel:"]')].map(
+        (a) => ({
+          text: a.textContent?.trim(),
+          lines: textLines(a),
+        }),
+      );
       const card = document.querySelector('#cc-main .cm');
       const cardBox = card && card.getBoundingClientRect().width > 0 ? rect('#cc-main .cm') : null;
       return {
@@ -129,14 +148,24 @@ for (const state of ['card open', 'card closed'] as const) {
         split: rect('.page-split'),
         page: rect('.page--split'),
         lines,
+        phones,
         card: cardBox,
       };
     });
 
-    // Headings stay on one line.
+    // Headings stay on one line, at 1.75–2 rem, with open word-spacing.
     expect(m.lines.length).toBeGreaterThanOrEqual(4);
     for (const l of m.lines) {
       expect(l.height, `"${l.text}" wraps`).toBeLessThanOrEqual(l.lineHeight * 1.2);
+      expect(l.fontSize, `"${l.text}" font-size`).toBeGreaterThanOrEqual(28);
+      expect(l.fontSize, `"${l.text}" font-size`).toBeLessThanOrEqual(32);
+      // 0.08 em of 2 rem is 2.56 px. Accept a small rounding range.
+      expect(parseFloat(l.wordSpacing), `"${l.text}" word-spacing`).toBeGreaterThanOrEqual(2);
+    }
+    // Phone numbers stay on one line, including the number in the last paragraph.
+    expect(m.phones.length).toBeGreaterThanOrEqual(2);
+    for (const p of m.phones) {
+      expect(p.lines, `"${p.text}" wraps`).toBe(1);
     }
     // The space under the h1 is small.
     expect(m.split.top - m.h1.bottom).toBeLessThanOrEqual(24);

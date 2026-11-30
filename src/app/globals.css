@@ -504,6 +504,11 @@ p {
   white-space: nowrap;
 }
 
+/* Tel links stay on one line on every page, so the number does not break after "+48". */
+a[href^='tel:'] {
+  white-space: nowrap;
+}
+
 .theme-toggle,
 .menu-button {
   display: grid;
@@ -3043,11 +3048,15 @@ html[data-theme='dark'] #cc-main#cc-main {
   }
 
   /*
-   * Headings in the columns are smaller than the page h2 size. "Parking i godziny recepcji"
-   * stays on one line in the narrow left column, also while the consent card is open.
+   * Column headings are 2 rem with open word-spacing, so the words do not run together.
+   * "Parking i godziny recepcji" stays on one line in the narrow left column, also while
+   * the consent card is open. These rules apply only from 1024 px. Mobile does not change.
    */
   .page-split h2 {
-    font-size: 1.625rem;
+    font-size: 2rem;
+    letter-spacing: normal;
+    word-spacing: 0.08em;
+    white-space: nowrap;
   }
 
   /* The grid has the gap above the sections. Both columns start at the same line. */
