@@ -94,6 +94,95 @@ test('wide screen: contact data and form fill two columns beside the consent car
   expect(Math.max(info!.right, form!.right)).toBeLessThanOrEqual(card!.left);
 });
 
+/*
+ * Issue #92: on a 1280 px screen the two columns use the content width, the headings stay on
+ * one line and the gap under the h1 is small. Checked with the consent card open and closed.
+ */
+for (const state of ['card open', 'card closed'] as const) {
+  test(`wide screen, ${state}: columns fill the width and headings stay on one line`, async ({
+    page,
+  }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'Desktop layout only.');
+    await page.goto('/kontakt/');
+    await expect(page.locator('#cc-main .cm')).toBeVisible({ timeout: 20_000 });
+    if (state === 'card closed') {
+      await dismissConsentBar(page);
+      await expect(page.locator('#cc-main .cm')).toBeHidden();
+    }
+
+    const m = await page.evaluate(() => {
+      const rect = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+      };
+      const textLines = (el: HTMLElement) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        // One text node per JSX part can yield several rects. Count lines by top edge.
+        const tops = [...range.getClientRects()].map((r) => Math.round(r.top));
+        return new Set(tops).size;
+      };
+      const lines = [...document.querySelectorAll<HTMLElement>('.page-split h2')].map((h) => {
+        const cs = getComputedStyle(h);
+        return {
+          text: h.textContent,
+          height: h.getBoundingClientRect().height,
+          lineHeight: parseFloat(cs.lineHeight),
+          fontSize: parseFloat(cs.fontSize),
+          wordSpacing: cs.wordSpacing,
+          letterSpacing: cs.letterSpacing,
+        };
+      });
+      const phones = [...document.querySelectorAll<HTMLElement>('main a[href^="tel:"]')].map(
+        (a) => ({
+          text: a.textContent?.trim(),
+          lines: textLines(a),
+        }),
+      );
+      const card = document.querySelector('#cc-main .cm');
+      const cardBox = card && card.getBoundingClientRect().width > 0 ? rect('#cc-main .cm') : null;
+      return {
+        h1: rect('.page > h1'),
+        info: rect('.page-split__info'),
+        form: rect('.page-split__form'),
+        split: rect('.page-split'),
+        page: rect('.page--split'),
+        lines,
+        phones,
+        card: cardBox,
+      };
+    });
+
+    // Headings stay on one line, at 1.75–2 rem, with open word-spacing.
+    expect(m.lines.length).toBeGreaterThanOrEqual(4);
+    for (const l of m.lines) {
+      expect(l.height, `"${l.text}" wraps`).toBeLessThanOrEqual(l.lineHeight * 1.2);
+      expect(l.fontSize, `"${l.text}" font-size`).toBeGreaterThanOrEqual(28);
+      expect(l.fontSize, `"${l.text}" font-size`).toBeLessThanOrEqual(32);
+      // 0.08 em of 2 rem is 2.56 px. Accept a small rounding range.
+      expect(parseFloat(l.wordSpacing), `"${l.text}" word-spacing`).toBeGreaterThanOrEqual(2);
+    }
+    // Phone numbers stay on one line, including the number in the last paragraph.
+    expect(m.phones.length).toBeGreaterThanOrEqual(2);
+    for (const p of m.phones) {
+      expect(p.lines, `"${p.text}" wraps`).toBe(1);
+    }
+    // The space under the h1 is small.
+    expect(m.split.top - m.h1.bottom).toBeLessThanOrEqual(24);
+    // The columns fill the content width. The form is the wider column (about 5/7).
+    expect(Math.abs(m.info.left - m.page.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.form.right - m.page.right)).toBeLessThanOrEqual(1);
+    expect(m.form.width).toBeGreaterThan(m.info.width * 1.2);
+    expect(m.info.width).toBeGreaterThanOrEqual(340);
+    if (state === 'card open') {
+      expect(m.card).not.toBeNull();
+      expect(m.form.right).toBeLessThanOrEqual(m.card!.left);
+    } else {
+      expect(m.form.right).toBeGreaterThan(1280 - 80);
+    }
+  });
+}
+
 test('the page has no horizontal scroll after the banner is closed', async ({ page }) => {
   await page.goto('/kontakt/');
   await dismissConsentBar(page);
