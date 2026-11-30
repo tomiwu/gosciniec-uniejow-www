@@ -3032,10 +3032,23 @@ html[data-theme='dark'] #cc-main#cc-main {
 
   .page-split {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--space-8);
     align-items: start;
-    margin-top: 40px;
+    margin-top: var(--space-4);
+  }
+
+  /* Issue #92: the h1 sits close to the columns. */
+  .page--split > h1 {
+    margin-bottom: 0;
+  }
+
+  /*
+   * Headings in the columns are smaller than the page h2 size. "Parking i godziny recepcji"
+   * stays on one line in the narrow left column, also while the consent card is open.
+   */
+  .page-split h2 {
+    font-size: 1.625rem;
   }
 
   /* The grid has the 40 px gap above the sections. Both columns start at the same line. */
