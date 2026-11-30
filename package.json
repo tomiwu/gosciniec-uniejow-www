@@ -19,7 +19,8 @@
     "test:redirects": "tsx scripts/check-redirects.ts",
     "test:schema": "tsx scripts/check-schema.ts out",
     "test:e2e": "playwright test",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "lighthouse:protocols": "tsx scripts/lighthouse-protocols.ts"
   },
   "dependencies": {
     "marked": "18.3.0",

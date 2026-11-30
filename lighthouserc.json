@@ -1,9 +1,16 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./out",
-      "url": ["/", "/pokoje/", "/pakiety/", "/blog/"],
-      "numberOfRuns": 3
+      "startServerCommand": "npx tsx scripts/serve-https.ts out 4443",
+      "startServerReadyPattern": "Listening on",
+      "url": [
+        "https://localhost:4443/",
+        "https://localhost:4443/pokoje/",
+        "https://localhost:4443/pakiety/",
+        "https://localhost:4443/blog/"
+      ],
+      "numberOfRuns": 3,
+      "settings": { "chromeFlags": "--ignore-certificate-errors --no-sandbox" }
     },
     "assert": {
       "assertions": {
