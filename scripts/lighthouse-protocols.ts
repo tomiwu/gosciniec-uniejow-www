@@ -10,6 +10,8 @@ type Lhr = {
   audits: { 'network-requests'?: { details?: { items?: { protocol?: string }[] } } };
 };
 
+const urlOf = (lhr: Lhr) => lhr.finalDisplayedUrl ?? lhr.finalUrl ?? 'unknown URL';
+
 export function countProtocols(lhr: Lhr): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const item of lhr.audits['network-requests']?.details?.items ?? []) {
@@ -23,7 +25,7 @@ export function countProtocols(lhr: Lhr): Record<string, number> {
 export function checkProtocols(lhrs: readonly Lhr[]): string[] {
   const errors: string[] = [];
   for (const lhr of lhrs) {
-    const url = lhr.finalDisplayedUrl ?? lhr.finalUrl ?? 'unknown URL';
+    const url = urlOf(lhr);
     const counts = countProtocols(lhr);
     const others = Object.keys(counts).filter((p) => p !== 'h2');
     if (Object.keys(counts).length === 0) errors.push(`${url}: no network requests found`);
@@ -37,8 +39,7 @@ function main() {
   const files = readdirSync(dir).filter((f) => /^lhr-.*\.json$/.test(f));
   const lhrs = files.map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as Lhr);
   for (const lhr of lhrs) {
-    const url = lhr.finalDisplayedUrl ?? lhr.finalUrl;
-    process.stdout.write(`${url} protocols: ${JSON.stringify(countProtocols(lhr))}\n`);
+    process.stdout.write(`${urlOf(lhr)} protocols: ${JSON.stringify(countProtocols(lhr))}\n`);
   }
   const errors = lhrs.length === 0 ? [`no Lighthouse reports in ${dir}`] : checkProtocols(lhrs);
   for (const error of errors) process.stderr.write(`ERROR ${error}\n`);

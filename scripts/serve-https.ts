@@ -116,13 +116,13 @@ export function createStaticServer(options: { root: string; key: Buffer; cert: B
     }
     const entry = load(file);
     const accept = String(req.headers['accept-encoding'] ?? '');
-    const useGzip = entry.gzip !== null && /\bgzip\b/.test(accept);
-    const body = useGzip && entry.gzip ? entry.gzip : entry.plain;
+    const gzip = /\bgzip\b/.test(accept) ? entry.gzip : null;
+    const body = gzip ?? entry.plain;
     res.writeHead(notFound ? 404 : 200, {
       'content-type': entry.type,
       'content-length': body.length,
       ...(entry.gzip ? { vary: 'Accept-Encoding' } : {}),
-      ...(useGzip ? { 'content-encoding': 'gzip' } : {}),
+      ...(gzip ? { 'content-encoding': 'gzip' } : {}),
     });
     if (req.method === 'HEAD') res.end();
     else res.end(body);
