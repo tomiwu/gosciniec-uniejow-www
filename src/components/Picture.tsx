@@ -64,7 +64,8 @@ export function Picture({
         alt={decorative ? '' : alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
-        decoding="async"
+        // The LCP image decodes in the render step. An async decode delays its first paint.
+        decoding={priority ? 'sync' : 'async'}
         className={className}
       />
     </picture>

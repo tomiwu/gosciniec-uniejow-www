@@ -3016,3 +3016,41 @@ html[data-theme='dark'] #cc-main {
 .nap--stacked > [data-contact-item] {
   min-height: 24px;
 }
+
+/*
+ * Contact page (issue #89): on a wide screen the contact data and the form stand side by side.
+ * Below 1024 px the layout is one column, as before. The DOM order is the same in both cases.
+ */
+@media (min-width: 1024px) {
+  .page--split {
+    width: min(100% - 2 * var(--gutter), var(--max));
+  }
+
+  .page-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-8);
+    align-items: start;
+    margin-top: 40px;
+  }
+
+  /* The grid has the 40 px gap above the sections. Both columns start at the same line. */
+  .page .page-split__info > section:first-child,
+  .page .page-split__form {
+    margin-top: 0;
+  }
+
+  /*
+   * While the consent card is open, the page keeps a right gutter (see the rule for form pages
+   * above). The two columns then fit the free space and the card does not cover the form.
+   */
+  html.show--consent .page--split:has(.request-form) {
+    width: min(100% - var(--gutter) - 372px, var(--max));
+    margin-left: var(--gutter);
+    margin-right: 372px;
+  }
+
+  html.show--consent .page-split {
+    gap: var(--space-6);
+  }
+}
