@@ -3038,7 +3038,6 @@ html[data-theme='dark'] #cc-main#cc-main {
     margin-top: var(--space-4);
   }
 
-  /* Issue #92: the h1 sits close to the columns. */
   .page--split > h1 {
     margin-bottom: 0;
   }
@@ -3051,7 +3050,7 @@ html[data-theme='dark'] #cc-main#cc-main {
     font-size: 1.625rem;
   }
 
-  /* The grid has the 40 px gap above the sections. Both columns start at the same line. */
+  /* The grid has the gap above the sections. Both columns start at the same line. */
   .page .page-split__info > section:first-child,
   .page .page-split__form {
     margin-top: 0;
