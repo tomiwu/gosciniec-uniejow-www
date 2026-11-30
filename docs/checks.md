@@ -4,6 +4,15 @@
 
 Branch protection requires 9 jobs: `format`, `lint`, `typecheck`, `test`, `build`, `redirects`, `schema`, `e2e-a11y`, `lighthouse` (PRD PS6). `build` runs `npm run build`. This is a non-production build: it may use sample data (`src/content/placeholders.ts`) when each page that shows it has the badge "Dane testowe". `lighthouse` runs Lighthouse CI on that export (`lighthouserc.json`: mobile preset, 3 runs, median LCP ≤ 2500 ms on `/`, `/pokoje/`, `/pakiety/` and `/blog/`).
 
+## Lighthouse server: HTTPS, HTTP/2, gzip (issue #90)
+
+The old setup used the lhci static server. It speaks HTTP/1.1 on plain HTTP. The preview and the production host use HTTPS and HTTP/2. HTTP/1.1 added element render delay (1252 ms against 681 ms on `/pokoje/`), so CI LCP was higher than the real value.
+
+- `lighthouserc.json` starts `scripts/serve-https.ts` with `startServerCommand`. The script serves `out/` on `https://localhost:4443/` with HTTP/2 and gzip. It makes a self-signed certificate with `openssl` at each start. It keeps the compressed files in memory.
+- `chromeFlags` has `--ignore-certificate-errors`, so Chrome accepts the local certificate. The throttling profile (mobile preset, simulated slow 4G) and the budgets did not change.
+- The CI step `npm run lighthouse:protocols` reads `.lighthouseci/`. It prints the protocol counts of each run and fails when a request does not use `h2`.
+- Local run: `npm run build && npm run lighthouse`. The server needs `openssl`. At the end lhci stops the server with `ps`. A container without `ps` prints `spawn ps ENOENT` after the last run. The reports are complete.
+
 ## LCP of `/pokoje/` (issue #87)
 
 The LCP element on a phone is the first room photo (`img-3729`). The Lighthouse slow-4G model counts bytes and round trips. A phone with a 412 px wide viewport picks `img-3729-720.avif`. A file that fits in the first TCP window (about 14 KB with the headers) saves one round trip, so the file is encoded at AVIF quality 40 (11 KB, was 17 KB). `src/lib/images.test.ts` keeps it at 12 KB or less. The photo already has a preload with `fetchpriority="high"`, `loading="eager"` and the right `sizes`.
