@@ -2756,8 +2756,12 @@ a:hover > .arr,
   outline-offset: 2px;
 }
 
-/* Cookie consent (vanilla-cookieconsent): match site tokens, avoid layout shift. */
-#cc-main {
+/*
+ * Cookie consent (vanilla-cookieconsent): match site tokens, avoid layout shift.
+ * The library stylesheet loads on demand (issue #89), so it comes after this file. The doubled id
+ * (#cc-main#cc-main) keeps these rules above the library rules, whatever the load order.
+ */
+#cc-main#cc-main {
   --cc-bg: var(--card);
   --cc-primary-color: var(--ink);
   --cc-secondary-color: var(--muted);
@@ -2782,13 +2786,13 @@ a:hover > .arr,
   z-index: 900;
 }
 
-#cc-main .cm {
+#cc-main#cc-main .cm {
   max-width: min(100%, var(--wide));
   margin: 0 auto;
   box-shadow: var(--shadow);
 }
 
-html[data-theme='dark'] #cc-main {
+html[data-theme='dark'] #cc-main#cc-main {
   --cc-bg: var(--night-2);
   --cc-primary-color: var(--night-text);
   --cc-secondary-color: var(--night-muted);
@@ -2813,7 +2817,7 @@ html[data-theme='dark'] #cc-main {
  * below 640 px with !important rules, so these rules use the same weight.
  */
 @media (max-width: 1023.98px) {
-  #cc-main .cm--bar.cm--bottom {
+  #cc-main#cc-main .cm--bar.cm--bottom {
     /* The banner overlaps the action bar by 1 px: a rounding error cannot open a gap. */
     bottom: calc(var(--bar-h) + env(safe-area-inset-bottom) - 1px);
   }
@@ -2822,7 +2826,7 @@ html[data-theme='dark'] #cc-main {
    * No gap: page content must not show between the banner and the action bar.
    * A line and an upward shadow separate the two layers instead.
    */
-  #cc-main .cm {
+  #cc-main#cc-main .cm {
     border-radius: 12px 12px 0 0;
     border-bottom: 1px solid var(--cc-separator-border-color);
     box-shadow:
@@ -2846,7 +2850,7 @@ html[data-theme='dark'] #cc-main {
  * The hero text sits at the left and is at most 56 characters wide, so the right corner is free.
  */
 @media (min-width: 1024px) {
-  #cc-main .cm.cm--bar.cm--bottom {
+  #cc-main#cc-main .cm.cm--bar.cm--bottom {
     right: 16px;
     bottom: 16px;
     left: auto;
@@ -2858,22 +2862,22 @@ html[data-theme='dark'] #cc-main {
     box-shadow: var(--shadow-hover);
   }
 
-  #cc-main .cm--bar .cm__body {
+  #cc-main#cc-main .cm--bar .cm__body {
     padding: 12px 14px 14px;
   }
 
-  #cc-main .cm--bar .cm__texts {
+  #cc-main#cc-main .cm--bar .cm__texts {
     padding: 0;
   }
 
   /* The library pads the texts by 1.3rem. The texts line up with the buttons instead. */
-  #cc-main .cm--bar .cm__title {
+  #cc-main#cc-main .cm--bar .cm__title {
     margin: 0;
     padding: 0;
     font-size: 15px;
   }
 
-  #cc-main .cm--bar .cm__desc {
+  #cc-main#cc-main .cm--bar .cm__desc {
     margin: 4px 0 0;
     padding: 0;
     font-size: 13px;
@@ -2884,7 +2888,7 @@ html[data-theme='dark'] #cc-main {
    * "Akceptuję wszystkie" uses the full first row so the label is not cut.
    * "Odrzucam" and "Ustawienia" share the second row and stay equal in size.
    */
-  #cc-main .cm--bar .cm__btns {
+  #cc-main#cc-main .cm--bar .cm__btns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -2892,11 +2896,11 @@ html[data-theme='dark'] #cc-main {
     border-top: none;
   }
 
-  #cc-main .cm--bar .cm__btn-group {
+  #cc-main#cc-main .cm--bar .cm__btn-group {
     display: contents;
   }
 
-  #cc-main .cm.cm--bar .cm__btn {
+  #cc-main#cc-main .cm.cm--bar .cm__btn {
     width: 100%;
     min-height: 44px;
     margin: 0 !important;
@@ -2905,7 +2909,7 @@ html[data-theme='dark'] #cc-main {
     white-space: nowrap;
   }
 
-  #cc-main .cm.cm--bar .cm__btn[data-role='all'] {
+  #cc-main#cc-main .cm.cm--bar .cm__btn[data-role='all'] {
     grid-column: 1 / -1;
   }
 
@@ -2932,24 +2936,24 @@ html[data-theme='dark'] #cc-main {
 }
 
 @media (max-width: 640px) {
-  #cc-main .cm .cm__body {
+  #cc-main#cc-main .cm .cm__body {
     gap: 2px;
     padding: 4px 0 !important;
   }
 
   /* The library pads this box by 1 rem at the top. That space is not needed here. */
-  #cc-main .cm .cm__texts {
+  #cc-main#cc-main .cm .cm__texts {
     padding: 0 !important;
   }
 
-  #cc-main .cm .cm__title {
+  #cc-main#cc-main .cm .cm__title {
     margin: 0;
     padding-top: 0;
     font-size: 15px;
     line-height: 1.25;
   }
 
-  #cc-main .cm .cm__desc {
+  #cc-main#cc-main .cm .cm__desc {
     margin: 2px 0 0;
     padding-bottom: 0;
     /* Main text colour, not the muted one: better contrast on the small screen. */
@@ -2963,7 +2967,7 @@ html[data-theme='dark'] #cc-main {
    * "Odrzucam" and "Ustawienia" share the second row and stay equal in size.
    * The library forces a column layout below 640 px with !important rules.
    */
-  #cc-main .cm .cm__btns {
+  #cc-main#cc-main .cm .cm__btns {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
     flex-direction: unset !important;
@@ -2973,11 +2977,11 @@ html[data-theme='dark'] #cc-main {
     border-top: none !important;
   }
 
-  #cc-main .cm .cm__btn-group {
+  #cc-main#cc-main .cm .cm__btn-group {
     display: contents !important;
   }
 
-  #cc-main .cm .cm__btn {
+  #cc-main#cc-main .cm .cm__btn {
     flex: unset !important;
     min-width: 0;
     /* 44 px tap target (issue #85). The padding keeps the label off the edge. */
@@ -2989,7 +2993,7 @@ html[data-theme='dark'] #cc-main {
     white-space: nowrap;
   }
 
-  #cc-main .cm .cm__btn[data-role='all'] {
+  #cc-main#cc-main .cm .cm__btn[data-role='all'] {
     grid-column: 1 / -1;
   }
 }
