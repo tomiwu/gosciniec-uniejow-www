@@ -1,8 +1,8 @@
 'use client';
 
-import * as CookieConsent from 'vanilla-cookieconsent';
+import { loadCookieConsent } from './load-cmp';
 
 /** Footer control: open the CMP preferences modal. */
 export function openCookiePreferences(): void {
-  CookieConsent.showPreferences();
+  void loadCookieConsent().then((CookieConsent) => CookieConsent.showPreferences());
 }

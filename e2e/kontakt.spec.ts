@@ -46,3 +46,59 @@ test('phone and e-mail links keep a target of at least 24 px', async ({ page }) 
     expect(box.height).toBeGreaterThanOrEqual(24);
   }
 });
+
+/*
+ * Issue #89: on a wide screen the contact data and the form stand side by side.
+ * On a phone the layout stays one column.
+ */
+test('wide screen: contact data and form fill two columns beside the consent card', async ({
+  page,
+}) => {
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+
+  await page.goto('/kontakt/');
+  const banner = page.locator('#cc-main .cm');
+  await expect(banner).toBeVisible({ timeout: 20_000 });
+
+  const boxes = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const r = document.querySelector(selector)?.getBoundingClientRect();
+      return r ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom } : null;
+    };
+    return {
+      info: rect('.page-split__info'),
+      form: rect('.page-split__form'),
+      card: rect('#cc-main .cm'),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    };
+  });
+  expect(boxes.info).not.toBeNull();
+  expect(boxes.form).not.toBeNull();
+  const { info, form, card, viewport } = boxes;
+
+  if (!wide) {
+    // One column: the form is below the contact data and has the same left edge.
+    expect(form!.top).toBeGreaterThanOrEqual(info!.bottom - 1);
+    expect(Math.abs(form!.left - info!.left)).toBeLessThanOrEqual(1);
+    return;
+  }
+
+  // Two columns: same top, form to the right, both on the first screen.
+  expect(form!.left).toBeGreaterThanOrEqual(info!.right);
+  expect(Math.abs(form!.top - info!.top)).toBeLessThanOrEqual(1);
+  expect(form!.top).toBeLessThan(viewport.height / 2);
+  // The right column is not empty: it reaches the right half of the screen.
+  expect(form!.right).toBeGreaterThan(viewport.width * 0.6);
+  // The consent card does not cover the content, with the banner open.
+  expect(card).not.toBeNull();
+  expect(Math.max(info!.right, form!.right)).toBeLessThanOrEqual(card!.left);
+});
+
+test('the page has no horizontal scroll after the banner is closed', async ({ page }) => {
+  await page.goto('/kontakt/');
+  await dismissConsentBar(page);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
