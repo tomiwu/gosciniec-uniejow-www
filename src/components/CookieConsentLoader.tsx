@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import * as CookieConsent from 'vanilla-cookieconsent';
-import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import { buildCookieConsentConfig, CONSENT_COOKIE_NAME } from '@/lib/consent/config';
+import { loadCookieConsent } from '@/lib/consent/load-cmp';
 
 const WATCH_MS = 4000;
 const INPUT_WINDOW_MS = 50;
@@ -57,7 +56,8 @@ export function CookieConsentLoader() {
       const needsFirstVisitPrompt = !document.cookie.split(';').some((part) => {
         return part.trim().startsWith(`${CONSENT_COOKIE_NAME}=`);
       });
-      void CookieConsent.run({ ...buildCookieConsentConfig(), autoShow: false }).then(() => {
+      void loadCookieConsent().then(async (CookieConsent) => {
+        await CookieConsent.run({ ...buildCookieConsentConfig(), autoShow: false });
         if (!needsFirstVisitPrompt && CookieConsent.validConsent()) return;
         // The library moves focus to the banner when it opens, a short time later.
         // Give focus back when no key or pointer caused it. A guest in a form field keeps focus.

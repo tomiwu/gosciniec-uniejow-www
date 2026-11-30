@@ -15,6 +15,17 @@ describe('/kontakt/ page', () => {
     expect(metadata.alternates?.canonical).toBe('/kontakt/');
   });
 
+  it('puts the contact data and the form in two blocks that a wide screen shows side by side', () => {
+    // Issue #89. One DOM order: data first, form second. CSS makes the columns.
+    const info = body.indexOf('page-split__info');
+    const form = body.indexOf('page-split__form');
+    expect(info).toBeGreaterThan(-1);
+    expect(form).toBeGreaterThan(info);
+    expect(body.indexOf('id="dane-kontaktowe"')).toBeGreaterThan(info);
+    expect(body.indexOf('id="napisz-do-nas"')).toBeGreaterThan(form);
+    expect(body.indexOf('id="dojazd"')).toBeLessThan(form);
+  });
+
   it('shows the official NAP', () => {
     expect(body).toContain(nap.street);
     expect(body).toContain(`${nap.postalCode} ${nap.city}`);

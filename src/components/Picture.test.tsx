@@ -58,6 +58,9 @@ describe('Picture', () => {
     const html = render({ priority: true });
     expect(html).toContain('loading="eager"');
     expect(html).toContain('fetchPriority="high"');
+    // An async decode delays the first paint of the LCP image (issue #89).
+    expect(html).toContain('decoding="sync"');
+    expect(html).not.toContain('decoding="async"');
     expect(html).not.toContain('loading="lazy"');
   });
 

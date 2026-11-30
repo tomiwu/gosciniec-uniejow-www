@@ -19,6 +19,8 @@ The LCP element on a phone is the first room photo (`img-3729`). The Lighthouse 
 
 Local Lighthouse (5 runs, median, this container): 2473 ms before, 2309 ms after. CI runs faster than this container, so compare only builds on the same machine.
 
+Issue #89 cut the element render delay of `/pokoje/` (the main LCP cost after the image). The LCP image uses `decoding="sync"` (`Picture` with `priority`). The consent library and its stylesheet load on demand through `src/lib/consent/load-cmp.ts`, after idle time. The render-blocking stylesheet fell from about 15.9 KB to 9.6 KB gzip. Local Lighthouse (5 runs, median, same machine): 2597 ms before, 2337 ms after; FCP 908 ms before, 755 ms after. The React and Next runtime (about 130 KB gzip) is now the floor.
+
 ## Scroll-time layout checks (`e2e/ux-flows.spec.ts`)
 
 The `e2e-a11y` job checks the real boxes of the mobile action bar and the cookie banner while the page moves (issue #83). The `visual-review` job only reports. It does not run these checks.
